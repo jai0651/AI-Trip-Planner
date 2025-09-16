@@ -3,6 +3,7 @@
 ## 🎯 Overview
 This guide will help you set up the AI-powered trip planner with configurable backends:
 - **OpenAI API** (fastest to prototype)
+- **OpenRouter API** (100+ models, unified access) - **RECOMMENDED**
 - **Local LLM** (Llama 2 via llama.cpp - offline/privacy)
 - **Hugging Face Inference API** (managed alternative)
 
@@ -25,21 +26,29 @@ nano .env
 
 ### 3. Choose Your AI Backend
 
-#### Option A: OpenAI (Recommended for Development)
+#### Option A: OpenRouter (Recommended - 100+ Models)
+```bash
+# Add to .env
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+OPENROUTER_MODEL=openai/gpt-4o-mini
+AI_BACKEND=openrouter
+```
+
+#### Option B: OpenAI (Direct API)
 ```bash
 # Add to .env
 OPENAI_API_KEY=your_openai_api_key_here
 AI_BACKEND=openai
 ```
 
-#### Option B: Hugging Face (Free Alternative)
+#### Option C: Hugging Face (Free Alternative)
 ```bash
 # Add to .env
 HUGGINGFACE_API_KEY=your_huggingface_api_key_here
 AI_BACKEND=huggingface
 ```
 
-#### Option C: Local LLM (Privacy/Offline)
+#### Option D: Local LLM (Privacy/Offline)
 ```bash
 # Install llama.cpp
 # Download a model (e.g., Llama 2 7B)

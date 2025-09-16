@@ -17,9 +17,21 @@ class AIConfig {
             maxTokens: parseInt(process.env.OPENAI_MAX_TOKENS) || 2000
           }
         },
+        openrouter: {
+          enabled: !!process.env.OPENROUTER_API_KEY,
+          priority: 2,
+          config: {
+            apiKey: process.env.OPENROUTER_API_KEY,
+            model: process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini',
+            temperature: parseFloat(process.env.OPENROUTER_TEMPERATURE) || 0.7,
+            maxTokens: parseInt(process.env.OPENROUTER_MAX_TOKENS) || 2000,
+            siteUrl: process.env.OPENROUTER_SITE_URL || 'http://localhost:3000',
+            siteName: process.env.OPENROUTER_SITE_NAME || 'AI Trip Planner'
+          }
+        },
         local: {
           enabled: !!process.env.LOCAL_LLM_PATH,
-          priority: 2,
+          priority: 3,
           config: {
             modelPath: process.env.LOCAL_LLM_PATH,
             gpuLayers: parseInt(process.env.LOCAL_LLM_GPU_LAYERS) || 20,
@@ -29,7 +41,7 @@ class AIConfig {
         },
         huggingface: {
           enabled: !!process.env.HUGGINGFACE_API_KEY,
-          priority: 3,
+          priority: 4,
           config: {
             apiKey: process.env.HUGGINGFACE_API_KEY,
             model: process.env.HUGGINGFACE_MODEL || 'microsoft/DialoGPT-medium',
@@ -192,6 +204,10 @@ class AIConfig {
       estimates.openai = this.getOpenAICostEstimate(tokens);
     }
     
+    if (this.isBackendAvailable('openrouter')) {
+      estimates.openrouter = this.getOpenRouterCostEstimate(tokens);
+    }
+    
     if (this.isBackendAvailable('huggingface')) {
       estimates.huggingface = this.getHuggingFaceCostEstimate(tokens);
     }
@@ -220,6 +236,34 @@ class AIConfig {
       costPerToken,
       totalCost: tokens * costPerToken,
       currency: 'USD'
+    };
+  }
+
+  getOpenRouterCostEstimate(tokens) {
+    const costs = {
+      'openai/gpt-4o': 0.005 / 1000, // $0.005 per 1K tokens
+      'openai/gpt-4o-mini': 0.00015 / 1000, // $0.00015 per 1K tokens
+      'openai/gpt-4-turbo': 0.01 / 1000, // $0.01 per 1K tokens
+      'openai/gpt-3.5-turbo': 0.0005 / 1000, // $0.0005 per 1K tokens
+      'anthropic/claude-3.5-sonnet': 0.003 / 1000, // $0.003 per 1K tokens
+      'anthropic/claude-3-haiku': 0.00025 / 1000, // $0.00025 per 1K tokens
+      'google/gemini-pro': 0.0005 / 1000, // $0.0005 per 1K tokens
+      'meta-llama/llama-3.1-8b-instruct': 0.0002 / 1000, // $0.0002 per 1K tokens
+      'meta-llama/llama-3.1-70b-instruct': 0.0009 / 1000, // $0.0009 per 1K tokens
+    };
+    
+    const model = this.config.backends.openrouter.config.model;
+    const costPerToken = costs[model] || 0.001 / 1000; // Default fallback
+    
+    return {
+      backend: 'openrouter',
+      model,
+      provider: model.split('/')[0] || 'unknown',
+      tokens,
+      costPerToken,
+      totalCost: tokens * costPerToken,
+      currency: 'USD',
+      note: 'OpenRouter unified pricing'
     };
   }
 

@@ -1,5 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const OpenAIAdapter = require('./adapters/openaiAdapter');
+const OpenRouterAdapter = require('./adapters/openRouterAdapter');
 const LocalLLMAdapter = require('./adapters/localLLMAdapter');
 const HuggingFaceAdapter = require('./adapters/huggingFaceAdapter');
 const PromptEngine = require('./prompts/promptEngine');
@@ -39,6 +40,17 @@ class AIService {
         apiKey: process.env.OPENAI_API_KEY,
         model: process.env.OPENAI_MODEL || 'gpt-4',
         temperature: parseFloat(process.env.OPENAI_TEMPERATURE) || 0.7
+      });
+    }
+
+    // OpenRouter Adapter
+    if (process.env.OPENROUTER_API_KEY) {
+      adapters.openrouter = new OpenRouterAdapter({
+        apiKey: process.env.OPENROUTER_API_KEY,
+        model: process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini',
+        temperature: parseFloat(process.env.OPENROUTER_TEMPERATURE) || 0.7,
+        siteUrl: process.env.OPENROUTER_SITE_URL || 'http://localhost:3000',
+        siteName: process.env.OPENROUTER_SITE_NAME || 'AI Trip Planner'
       });
     }
 
@@ -218,8 +230,9 @@ class AIService {
   getAvailableBackends() {
     const priority = {
       openai: 1,
-      local: 2,
-      huggingface: 3
+      openrouter: 2,
+      local: 3,
+      huggingface: 4
     };
 
     return Object.keys(this.adapters)
