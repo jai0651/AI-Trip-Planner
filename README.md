@@ -259,6 +259,262 @@ Verify payment (mock implementation)
 #### POST /api/payment/create-intent
 Create payment intent
 
+## 🔧 API Testing with cURL
+
+### Health Check Endpoints
+
+#### Server Health Check
+```bash
+curl -X GET http://localhost:4000/health
+```
+
+#### AI Service Health Check
+```bash
+curl -X GET http://localhost:4000/ai/health
+```
+
+### Core Itinerary Endpoints
+
+#### Generate Itinerary
+```bash
+curl -X POST http://localhost:4000/api/plan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user": {
+      "name": "Asha",
+      "language": "en",
+      "currency": "INR"
+    },
+    "budget_total": 25000,
+    "travel_dates": ["2025-11-05", "2025-11-08"],
+    "location_base": "Varanasi, India",
+    "interests": ["heritage", "food"],
+    "must_visit": ["Kashi Vishwanath Temple"],
+    "mobility": "none",
+    "priority": "rich_experience",
+    "booking_preferences": {
+      "accommodation_class": "mid",
+      "transport": "train",
+      "refundable": true
+    },
+    "realtime_sensitivity": "medium"
+  }'
+```
+
+#### Replan Itinerary
+```bash
+curl -X POST http://localhost:4000/api/plan/replan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "trip_id": "trip-123",
+    "event_type": "weather",
+    "event_data": {
+      "date": "2025-10-02",
+      "severity": "high",
+      "description": "Heavy rain expected"
+    }
+  }'
+```
+
+### AI-Powered Endpoints
+
+#### Generate AI Itinerary
+```bash
+curl -X POST http://localhost:4000/api/ai/plan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user": {
+      "name": "John",
+      "language": "en",
+      "currency": "USD"
+    },
+    "budget_total": 5000,
+    "travel_dates": ["2025-12-01", "2025-12-05"],
+    "location_base": "New York, USA",
+    "interests": ["culture", "food", "nightlife"],
+    "must_visit": ["Central Park", "Times Square"],
+    "mobility": "none",
+    "priority": "comfort",
+    "booking_preferences": {
+      "accommodation_class": "luxury",
+      "transport": "taxi",
+      "refundable": true
+    },
+    "realtime_sensitivity": "low"
+  }'
+```
+
+#### AI Replan Itinerary
+```bash
+curl -X POST http://localhost:4000/api/ai/replan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "trip_id": "ai-trip-456",
+    "event_type": "delay",
+    "event_data": {
+      "date": "2025-12-02",
+      "severity": "medium",
+      "description": "Flight delayed by 3 hours"
+    }
+  }'
+```
+
+#### Get AI Service Status
+```bash
+curl -X GET http://localhost:4000/api/ai/health
+```
+
+#### List Available AI Backends
+```bash
+curl -X GET http://localhost:4000/api/ai/backends
+```
+
+#### Switch AI Backend
+```bash
+curl -X POST http://localhost:4000/api/ai/switch-backend \
+  -H "Content-Type: application/json" \
+  -d '{
+    "backend": "openai"
+  }'
+```
+
+#### Test AI Service
+```bash
+curl -X POST http://localhost:4000/api/ai/test
+```
+
+### Booking Endpoints
+
+#### Book Itinerary
+```bash
+curl -X POST http://localhost:4000/api/book \
+  -H "Content-Type: application/json" \
+  -d '{
+    "trip_id": "trip-123",
+    "payment_token": "valid_payment_token",
+    "idempotency_key": "booking-123-456"
+  }'
+```
+
+#### Get Booking Status
+```bash
+curl -X GET http://localhost:4000/api/book/trip-123
+```
+
+### EMT Service Endpoints
+
+#### Get Inventory
+```bash
+curl -X POST http://localhost:4000/api/emt/inventory \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "accommodation",
+    "location": "Varanasi, India",
+    "start_date": "2025-11-05",
+    "end_date": "2025-11-08"
+  }'
+```
+
+#### Book Item
+```bash
+curl -X POST http://localhost:4000/api/emt/book \
+  -H "Content-Type: application/json" \
+  -d '{
+    "inventory_id": "EMT-ACC-002",
+    "user_info": {
+      "trip_id": "trip-123",
+      "payment_token": "valid_payment_token"
+    },
+    "idempotency_key": "emt-booking-123"
+  }'
+```
+
+#### Cancel Booking
+```bash
+curl -X POST http://localhost:4000/api/emt/cancel \
+  -H "Content-Type: application/json" \
+  -d '{
+    "booking_id": "booking-123"
+  }'
+```
+
+#### Get Booking Status
+```bash
+curl -X GET http://localhost:4000/api/emt/status/booking-123
+```
+
+### Payment Endpoints
+
+#### Verify Payment (Stub)
+```bash
+curl -X POST http://localhost:4000/api/payment/verify-stub \
+  -H "Content-Type: application/json" \
+  -d '{
+    "payment_token": "valid_payment_token",
+    "amount": 10000,
+    "currency": "INR"
+  }'
+```
+
+#### Create Payment Intent
+```bash
+curl -X POST http://localhost:4000/api/payment/create-intent \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 15000,
+    "currency": "INR",
+    "trip_id": "trip-123"
+  }'
+```
+
+#### Process Refund
+```bash
+curl -X POST http://localhost:4000/api/payment/refund \
+  -H "Content-Type: application/json" \
+  -d '{
+    "payment_id": "pay_123456789",
+    "amount": 5000,
+    "reason": "cancellation"
+  }'
+```
+
+### Quick Test Script
+
+You can also test all endpoints with this bash script:
+
+```bash
+#!/bin/bash
+echo "Testing AI Trip Planner API..."
+
+# Health checks
+echo "1. Testing health endpoints..."
+curl -s http://localhost:4000/health | jq
+curl -s http://localhost:4000/ai/health | jq
+
+# Generate itinerary
+echo "2. Testing itinerary generation..."
+curl -s -X POST http://localhost:4000/api/plan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user": {"name": "Test User", "language": "en", "currency": "INR"},
+    "budget_total": 20000,
+    "travel_dates": ["2025-12-01", "2025-12-03"],
+    "location_base": "Delhi, India",
+    "interests": ["heritage", "food"],
+    "must_visit": ["Red Fort"],
+    "mobility": "none",
+    "priority": "rich_experience",
+    "booking_preferences": {
+      "accommodation_class": "mid",
+      "transport": "train",
+      "refundable": true
+    },
+    "realtime_sensitivity": "medium"
+  }' | jq
+
+echo "API testing completed!"
+```
+
 ## 🎯 Demo Flow
 
 1. **Fill Form**: Enter trip details, budget, interests, and preferences
