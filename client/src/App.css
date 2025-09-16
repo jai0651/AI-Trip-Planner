@@ -1,0 +1,56 @@
+/* Custom styles for the app */
+.map-container {
+  height: 400px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.itinerary-day {
+  border-left: 4px solid #3b82f6;
+  padding-left: 1rem;
+  margin-bottom: 2rem;
+}
+
+.segment-card {
+  transition: transform 0.2s ease-in-out;
+}
+
+.segment-card:hover {
+  transform: translateY(-2px);
+}
+
+.cost-breakdown {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.booking-modal {
+  backdrop-filter: blur(4px);
+}
+
+/* Loading animation */
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Success/Error states */
+.success-message {
+  background-color: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.error-message {
+  background-color: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
