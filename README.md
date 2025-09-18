@@ -1,25 +1,56 @@
-# AI Trip Planner (Prototype)
+# AI Trip Planner - MCP Architecture
 
-A full-stack prototype of an AI-powered trip planner that creates personalized travel itineraries using Google Maps/Places APIs, weather data, and mock booking services.
+An intelligent, LLM-driven trip planner that uses Model Context Protocol (MCP) to dynamically gather information and create personalized travel itineraries. The system intelligently decides what data to collect and which tools to use based on user preferences and requirements.
 
 ## 🚀 Features
 
-- **Personalized Itinerary Generation**: AI-powered trip planning based on user preferences, budget, and interests
-- **Google Maps Integration**: Interactive maps with POI markers and route visualization
-- **Real-time Weather Integration**: Weather-aware planning with alternative suggestions
-- **Mock Booking System**: Simulated accommodation, transport, and experience booking
-- **Payment Simulation**: Mock payment processing with Razorpay/Stripe integration points
-- **Realtime Event Simulation**: Test replanning with weather alerts, delays, and cancellations
-- **Responsive Design**: Modern UI built with React and Tailwind CSS
+### 🧠 **Intelligent MCP Architecture**
+- **LLM-Driven Decisions**: AI intelligently decides what information to gather
+- **Dynamic Tool Usage**: Only calls tools when needed for specific context
+- **Contextual Planning**: Adapts information gathering based on user preferences
+- **Extensible Tool System**: Easy to add new data sources and capabilities
 
-## 🏗️ Architecture
+### 🎯 **Smart Itinerary Generation**
+- **Personalized Planning**: AI analyzes user preferences and travel style
+- **Real-time Data Integration**: Live weather, pricing, and availability data
+- **Local Insights**: Cultural tips, hidden gems, and local recommendations
+- **Budget Optimization**: Smart cost analysis and budget recommendations
+
+### 🛠️ **Comprehensive Tool Suite**
+- **Location Tools**: Geocoding, reverse geocoding, location details
+- **Places Tools**: Search, details, reviews, nearby places
+- **Weather Tools**: Forecast, current conditions, alerts
+- **Transportation Tools**: Directions, travel time, transport options
+- **Booking Tools**: Accommodation, transport, availability, pricing
+- **Cost Tools**: Activity costs, currency rates, budget breakdown
+- **Personalization Tools**: User analysis, local insights, hidden gems
+
+### 🎨 **User Experience**
+- **Fallback System**: Works without API keys using intelligent fallback data
+- **Responsive Design**: Modern UI built with React and Tailwind CSS
+- **Real-time Updates**: Dynamic itinerary updates based on changing conditions
+- **Interactive Maps**: Google Maps integration with POI markers and routes
+
+## 🏗️ MCP Architecture
 
 ```
 ai-trip-planner/
 ├── server/                 # Node.js + Express backend
 │   ├── src/
-│   │   ├── routes/        # API endpoints
+│   │   ├── routes/        # API endpoints (MCP-based)
 │   │   ├── services/      # Business logic services
+│   │   │   ├── mcp/       # MCP system
+│   │   │   │   ├── LLMDecisionEngine.js    # AI decision engine
+│   │   │   │   ├── MCPToolRegistry.js      # Tool registry
+│   │   │   │   └── tools/                  # MCP tools
+│   │   │   │       ├── LocationTools.js
+│   │   │   │       ├── PlacesTools.js
+│   │   │   │       ├── WeatherTools.js
+│   │   │   │       ├── TransportationTools.js
+│   │   │   │       ├── BookingTools.js
+│   │   │   │       ├── CostTools.js
+│   │   │   │       └── PersonalizationTools.js
+│   │   │   └── mcpItineraryGenerator.js    # Main generator
 │   │   ├── schemas/       # Data validation
 │   │   └── tests/         # Unit tests
 │   └── package.json
@@ -29,7 +60,16 @@ ai-trip-planner/
 │   │   ├── components/    # Reusable components
 │   │   └── services/      # API client
 │   └── package.json
+├── SETUP_GUIDE.md         # Comprehensive setup guide
 └── README.md
+```
+
+### 🔄 **MCP Flow**
+```
+User Request → LLM Decision Engine → Dynamic Tool Calls → Personalized Itinerary
+     ↓              ↓                      ↓                    ↓
+1. Analyze     2. Plan what        3. Call specific     4. Synthesize
+   request        info needed          tools as needed      final result
 ```
 
 ## 🛠️ Tech Stack
@@ -126,10 +166,10 @@ npm test
 
 ## 📖 API Documentation
 
-### Core Endpoints
+### MCP-Powered Endpoints (Recommended)
 
-#### POST /api/plan
-Generate a personalized itinerary
+#### POST /api/mcp/plan
+Generate an intelligent, personalized itinerary using MCP architecture
 
 **Request Body:**
 ```json
@@ -212,52 +252,22 @@ Generate a personalized itinerary
 }
 ```
 
-#### POST /api/plan/replan
-Replan itinerary based on real-time events
+#### GET /api/mcp/tools
+Get all available MCP tools
 
-**Request Body:**
-```json
-{
-  "trip_id": "uuid",
-  "event_type": "weather|delay|cancellation",
-  "event_data": {
-    "date": "2025-10-02",
-    "severity": "high",
-    "description": "Heavy rain expected"
-  }
-}
-```
+#### GET /api/mcp/tools/:category
+Get tools by category (weather, places, booking, etc.)
+
+### Supporting Endpoints
 
 #### POST /api/book
 Book itinerary items
 
-**Request Body:**
-```json
-{
-  "trip_id": "uuid",
-  "payment_token": "valid_payment_token",
-  "idempotency_key": "unique_key"
-}
-```
-
-### Mock EMT Service
-
 #### POST /api/emt/inventory
 Get available inventory
 
-#### POST /api/emt/book
-Book an item
-
-#### POST /api/emt/cancel
-Cancel a booking
-
-### Payment Service
-
 #### POST /api/payment/verify-stub
 Verify payment (mock implementation)
-
-#### POST /api/payment/create-intent
-Create payment intent
 
 ## 🔧 API Testing with cURL
 
@@ -273,114 +283,44 @@ curl -X GET http://localhost:4000/health
 curl -X GET http://localhost:4000/ai/health
 ```
 
-### Core Itinerary Endpoints
+### MCP-Powered Endpoints (Intelligent)
 
-#### Generate Itinerary
+#### Generate MCP Itinerary
 ```bash
-curl -X POST http://localhost:4000/api/plan \
+curl -X POST http://localhost:4000/api/mcp/plan \
   -H "Content-Type: application/json" \
   -d '{
     "user": {
-      "name": "Asha",
+      "name": "Sarah",
       "language": "en",
-      "currency": "INR"
+      "currency": "USD"
     },
-    "budget_total": 25000,
-    "travel_dates": ["2025-11-05", "2025-11-08"],
-    "location_base": "Varanasi, India",
-    "interests": ["heritage", "food"],
-    "must_visit": ["Kashi Vishwanath Temple"],
+    "budget_total": 3000,
+    "travel_dates": ["2025-12-15", "2025-12-18"],
+    "location_base": "Tokyo, Japan",
+    "interests": ["culture", "food", "technology"],
+    "must_visit": ["Senso-ji Temple", "Tsukiji Market"],
     "mobility": "none",
-    "priority": "rich_experience",
+    "priority": "comfort",
     "booking_preferences": {
       "accommodation_class": "mid",
       "transport": "train",
       "refundable": true
     },
-    "realtime_sensitivity": "medium"
+    "realtime_sensitivity": "high"
   }'
 ```
 
-#### Replan Itinerary
+#### Get Available MCP Tools
 ```bash
-curl -X POST http://localhost:4000/api/plan/replan \
-  -H "Content-Type: application/json" \
-  -d '{
-    "trip_id": "trip-123",
-    "event_type": "weather",
-    "event_data": {
-      "date": "2025-10-02",
-      "severity": "high",
-      "description": "Heavy rain expected"
-    }
-  }'
+curl -X GET http://localhost:4000/api/mcp/tools
 ```
 
-### AI-Powered Endpoints
-
-#### Generate AI Itinerary
+#### Get Tools by Category
 ```bash
-curl -X POST http://localhost:4000/api/ai/plan \
-  -H "Content-Type: application/json" \
-  -d '{
-    "user": {
-      "name": "John",
-      "language": "en",
-      "currency": "USD"
-    },
-    "budget_total": 5000,
-    "travel_dates": ["2025-12-01", "2025-12-05"],
-    "location_base": "New York, USA",
-    "interests": ["culture", "food", "nightlife"],
-    "must_visit": ["Central Park", "Times Square"],
-    "mobility": "none",
-    "priority": "comfort",
-    "booking_preferences": {
-      "accommodation_class": "luxury",
-      "transport": "taxi",
-      "refundable": true
-    },
-    "realtime_sensitivity": "low"
-  }'
-```
-
-#### AI Replan Itinerary
-```bash
-curl -X POST http://localhost:4000/api/ai/replan \
-  -H "Content-Type: application/json" \
-  -d '{
-    "trip_id": "ai-trip-456",
-    "event_type": "delay",
-    "event_data": {
-      "date": "2025-12-02",
-      "severity": "medium",
-      "description": "Flight delayed by 3 hours"
-    }
-  }'
-```
-
-#### Get AI Service Status
-```bash
-curl -X GET http://localhost:4000/api/ai/health
-```
-
-#### List Available AI Backends
-```bash
-curl -X GET http://localhost:4000/api/ai/backends
-```
-
-#### Switch AI Backend
-```bash
-curl -X POST http://localhost:4000/api/ai/switch-backend \
-  -H "Content-Type: application/json" \
-  -d '{
-    "backend": "openai"
-  }'
-```
-
-#### Test AI Service
-```bash
-curl -X POST http://localhost:4000/api/ai/test
+curl -X GET http://localhost:4000/api/mcp/tools/weather
+curl -X GET http://localhost:4000/api/mcp/tools/places
+curl -X GET http://localhost:4000/api/mcp/tools/booking
 ```
 
 ### Booking Endpoints

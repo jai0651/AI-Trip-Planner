@@ -17,15 +17,13 @@ app.use(cors({
 app.use(express.json());
 
 // Import routes
-const planRoutes = require('./routes/plan');
-const aiPlanRoutes = require('./routes/aiPlan');
+const mcpPlanRoutes = require('./routes/mcpPlan');
 const bookingRoutes = require('./routes/booking');
 const emtRoutes = require('./routes/emt');
 const paymentRoutes = require('./routes/payment');
 
 // Routes
-app.use('/api/plan', planRoutes);
-app.use('/api/ai', aiPlanRoutes);
+app.use('/api/mcp', mcpPlanRoutes);
 app.use('/api/book', bookingRoutes);
 app.use('/api/emt', emtRoutes);
 app.use('/api/payment', paymentRoutes);

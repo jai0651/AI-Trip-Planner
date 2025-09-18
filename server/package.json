@@ -7,6 +7,14 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "test": "jest",
+    "test:all": "node src/tests/runTests.js --all",
+    "test:google": "node src/tests/runTests.js --test google",
+    "test:weather": "node src/tests/runTests.js --test weather",
+    "test:firestore": "node src/tests/runTests.js --test firestore",
+    "test:mcp": "node src/tests/runTests.js --test mcp",
+    "test:booking": "node src/tests/runTests.js --test booking",
+    "test:integration": "node src/tests/runTests.js --test integration",
+    "test:individual": "node src/tests/runTests.js",
     "ai:test": "node src/services/ai/test-ai.js"
   },
   "dependencies": {
@@ -23,7 +31,8 @@
   },
   "devDependencies": {
     "nodemon": "^3.0.1",
-    "jest": "^29.7.0"
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3"
   },
   "keywords": ["trip-planner", "ai", "travel", "api", "openai", "llm"],
   "author": "AI Trip Planner Team",
