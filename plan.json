@@ -1,0 +1,155 @@
+{
+  reasoning: "To create a personalized itinerary for Asha in Varanasi, I need to gather foundational data on location, weather, key places aligned with her interests in heritage and food, and the must-visit Kashi Vishwanath Temple. This ensures practical planning considering the budget of INR 25,000, rich experience style, and travel dates. Starting with geocoding provides coordinates for all subsequent tools like weather, places, and transportation. Weather follows to inform activity timing and clothing suggestions. Places search comes next to identify heritage sites and food experiences. Subsequent steps focus on personalization, bookings, transport, and costs to optimize for budget, enrich the experience with local insights, and ensure feasibility without mobility issues. This order minimizes dependencies and builds a detailed, cost-effective itinerary.",
+  steps: [
+    {
+      step: 1,
+      tool: "locationtools_geocode_location",
+      parameters: {
+        location: "Varanasi, India",
+      },
+      purpose: "To obtain precise coordinates and address details for Varanasi, which serves as the base for all location-dependent tools like weather forecasts, nearby places, and transportation estimates.",
+      priority: "high",
+    },
+    {
+      step: 2,
+      tool: "locationtools_geocode_location",
+      parameters: {
+        location: "Kashi Vishwanath Temple, Varanasi, India",
+      },
+      purpose: "To get coordinates for the must-visit site, enabling searches for nearby heritage/food spots, transport options, and activity planning around it.",
+      priority: "high",
+    },
+    {
+      step: 3,
+      tool: "weathertools_get_weather_forecast",
+      parameters: {
+        location: "Varanasi, India",
+        start_date: "2025-11-05",
+        end_date: "2025-11-08",
+      },
+      purpose: "To retrieve weather data for the travel dates, helping schedule outdoor heritage walks or food tours, suggest alternatives for rain, and include practical tips like what to wear.",
+      priority: "high",
+    },
+    {
+      step: 4,
+      tool: "placestools_search_places",
+      parameters: {
+        location: "Varanasi, India",
+        interests: "heritage",
+        type: "historical sites",
+      },
+      purpose: "To find top heritage sites in Varanasi, aligning with Asha's interests, to build the core of the itinerary with specific attractions beyond the must-visit temple.",
+      priority: "high",
+    },
+    {
+      step: 5,
+      tool: "placestools_search_places",
+      parameters: {
+        location: "Varanasi, India",
+        interests: "food",
+        type: "restaurants, street food",
+      },
+      purpose: "To identify authentic food experiences like local eateries or street food spots, enhancing the rich_experience style with culinary highlights that fit the budget.",
+      priority: "high",
+    },
+    {
+      step: 6,
+      tool: "placestools_find_nearby_places",
+      parameters: {
+        coordinates: "coordinates from Kashi Vishwanath Temple geocoding",
+        radius: 5000,
+        types: "heritage, food",
+      },
+      purpose: "To discover places near the must-visit temple, optimizing the itinerary for efficient routing and immersive experiences without excessive travel.",
+      priority: "high",
+    },
+    {
+      step: 7,
+      tool: "personalizationtools_analyze_user_preferences",
+      parameters: {
+        preferences: "heritage, food",
+        style: "rich_experience",
+        budget: "INR 25000",
+        mobility: "none",
+      },
+      purpose: "To tailor recommendations based on Asha's profile, suggesting personalized heritage tours or food experiences that emphasize depth and cultural immersion.",
+      priority: "medium",
+    },
+    {
+      step: 8,
+      tool: "personalizationtools_get_local_insights",
+      parameters: {
+        location: "Varanasi, India",
+        interests: "heritage, food",
+      },
+      purpose: "To gather cultural tips, such as best times for temple visits or hidden food rituals, adding authentic, insider details for a richer itinerary.",
+      priority: "medium",
+    },
+    {
+      step: 9,
+      tool: "personalizationtools_find_hidden_gems",
+      parameters: {
+        location: "Varanasi, India",
+        interests: "heritage, food",
+      },
+      purpose: "To uncover off-the-beaten-path spots like lesser-known ghats or local eateries, enhancing the rich_experience with unique, non-touristy elements.",
+      priority: "medium",
+    },
+    {
+      step: 10,
+      tool: "bookingtools_search_accommodation",
+      parameters: {
+        location: "Varanasi, India",
+        dates: "2025-11-05 to 2025-11-08",
+        budget: "INR 25000",
+        style: "rich_experience",
+      },
+      purpose: "To find suitable stays like heritage hotels near key sites, ensuring comfort and centrality while fitting the overall budget.",
+      priority: "medium",
+    },
+    {
+      step: 11,
+      tool: "transportationtools_find_transport_options",
+      parameters: {
+        from: "Varanasi airport or station",
+        to: "central Varanasi",
+        date: "2025-11-05",
+      },
+      purpose: "To identify local transport like auto-rickshaws or boats for getting around, considering no mobility issues, to include practical intra-city movement in the itinerary.",
+      priority: "medium",
+    },
+    {
+      step: 12,
+      tool: "transportationtools_estimate_travel_time",
+      parameters: {
+        from: "coordinates of accommodation",
+        to: "Kashi Vishwanath Temple coordinates",
+        mode: "walking, auto",
+      },
+      purpose: "To calculate times between key spots, allowing for timed itineraries that balance heritage visits and food stops without rushing.",
+      priority: "medium",
+    },
+    {
+      step: 13,
+      tool: "costtools_estimate_activity_cost",
+      parameters: {
+        activities: "Kashi Vishwanath Temple visit, heritage tour, food tasting",
+        location: "Varanasi, India",
+        currency: "INR",
+      },
+      purpose: "To estimate costs for must-do activities and interests, ensuring the itinerary stays within INR 25,000.",
+      priority: "medium",
+    },
+    {
+      step: 14,
+      tool: "costtools_calculate_budget_breakdown",
+      parameters: {
+        total_budget: "INR 25000",
+        components: "accommodation, food, activities, transport",
+        dates: "2025-11-05 to 2025-11-08",
+      },
+      purpose: "To provide a detailed budget allocation, helping finalize selections and avoid overspending for a sustainable plan.",
+      priority: "medium",
+    },
+  ],
+}

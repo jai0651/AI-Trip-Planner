@@ -227,6 +227,104 @@ class AIService {
     throw new Error(`All AI backends failed. Errors: ${errors.map(e => `${e.backend}: ${e.error}`).join(', ')}`);
   }
 
+  /**
+   * Generate response for conversation with system prompt and message history
+   */
+  async generateConversationResponse(messages, options = {}) {
+    const startTime = Date.now();
+    const requestId = uuidv4();
+
+    try {
+      console.log(`[AI Service] Generating conversation response (${requestId})`);
+
+      // Build the full conversation with system prompt
+      const systemPrompt = options.systemPrompt || 'You are a helpful AI assistant.';
+      const conversationMessages = [
+        { role: 'system', content: systemPrompt },
+        ...messages
+      ];
+
+      // Generate response using available backends
+      const response = await this.generateWithFallback(conversationMessages, {
+        type: 'conversation',
+        ...options
+      });
+
+      // Update metrics
+      this.updateMetrics('conversation', Date.now() - startTime, true);
+
+      console.log(`[AI Service] Conversation response generated in ${Date.now() - startTime}ms`);
+      return response;
+
+    } catch (error) {
+      console.error(`[AI Service] Error generating conversation response:`, error);
+      this.updateMetrics('conversation', Date.now() - startTime, false);
+      throw error;
+    }
+  }
+
+  /**
+   * Generate response with fallback for conversation
+   */
+  async generateWithFallback(messages, options = {}) {
+    const backends = this.getAvailableBackends();
+    const errors = [];
+
+    for (const backendName of backends) {
+      try {
+        console.log(`[AI Service] Trying backend: ${backendName}`);
+        const adapter = this.adapters[backendName];
+        
+        if (!adapter) {
+          throw new Error(`Backend ${backendName} not available`);
+        }
+
+        // Handle both string prompts and message arrays
+        let response;
+        if (Array.isArray(messages)) {
+          // For conversation mode, we need to handle message arrays differently
+          if (adapter.generateConversation) {
+            response = await adapter.generateConversation(messages, options);
+          } else {
+            // Fallback to string generation for adapters that don't support conversation
+            const prompt = this.buildPromptFromMessages(messages);
+            response = await adapter.generate(prompt, options);
+          }
+        } else {
+          response = await adapter.generate(messages, options);
+        }
+        
+        // Track backend usage
+        this.performanceMetrics.backendUsage[backendName] = 
+          (this.performanceMetrics.backendUsage[backendName] || 0) + 1;
+
+        return response;
+
+      } catch (error) {
+        console.warn(`[AI Service] Backend ${backendName} failed:`, error.message);
+        errors.push({ backend: backendName, error: error.message });
+      }
+    }
+
+    throw new Error(`All AI backends failed. Errors: ${errors.map(e => `${e.backend}: ${e.error}`).join(', ')}`);
+  }
+
+  /**
+   * Build prompt from message array for adapters that don't support conversation mode
+   */
+  buildPromptFromMessages(messages) {
+    return messages.map(msg => {
+      if (msg.role === 'system') {
+        return `System: ${msg.content}`;
+      } else if (msg.role === 'user') {
+        return `User: ${msg.content}`;
+      } else if (msg.role === 'assistant') {
+        return `Assistant: ${msg.content}`;
+      }
+      return `${msg.role}: ${msg.content}`;
+    }).join('\n\n');
+  }
+
   getAvailableBackends() {
     const priority = {
       openai: 1,

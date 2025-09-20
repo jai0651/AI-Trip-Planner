@@ -1,0 +1,78 @@
+[INFO] [LLM Decision Engine] Starting intelligent itinerary generation for Asha
+[INFO] [LLM Decision Engine] Created plan with 12 steps
+[INFO] [LLM Decision Engine] Executing step 1: locationtools_geocode_location
+[DEBUG] Using fallback coordinates for Varanasi, India: 25.3176, 82.9739
+[DEBUG] Using fallback coordinates for places Varanasi, India: 25.3176, 82.9739
+[INFO] [MCP] Calling tool: locationtools_geocode_location | {"parameters":{"location":"Varanasi, India","lat":25.3176,"lng":82.9739}}
+[INFO] [MCP] Tool completed successfully: locationtools_geocode_location
+[INFO] [LLM Decision Engine] Step 1 completed successfully
+[INFO] [LLM Decision Engine] Executing step 2: weathertools_get_weather_forecast
+[DEBUG] Mapped weather coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped weather dates: 2025-11-05, 2025-11-08
+[DEBUG] Mapped places coordinates from geocoding: 25.3176, 82.9739
+[INFO] [MCP] Calling tool: weathertools_get_weather_forecast | {"parameters":{"location":"Varanasi, India","start_date":"2025-11-05","end_date":"2025-11-08","lat":25.3176,"lng":82.9739,"dates":["2025-11-05","2025-11-08"]}}
+[INFO] [MCP] Tool completed successfully: weathertools_get_weather_forecast
+[INFO] [LLM Decision Engine] Step 2 completed successfully
+[INFO] [LLM Decision Engine] Executing step 3: placestools_search_places
+[DEBUG] Mapped weather coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped places coordinates from geocoding: 25.3176, 82.9739
+[INFO] [MCP] Calling tool: placestools_search_places | {"parameters":{"location":"Varanasi, India","types":["heritage_site","temple","historical_landmark"],"keywords":"Kashi Vishwanath Temple","lat":25.3176,"lng":82.9739}}
+[INFO] [MCP] Tool completed successfully: placestools_search_places
+[WARN] Step 3 failed: Missing required parameters: query
+[INFO] [LLM Decision Engine] Executing step 4: placestools_search_places
+[DEBUG] Mapped weather coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped places coordinates from geocoding: 25.3176, 82.9739
+[INFO] [MCP] Calling tool: placestools_search_places | {"parameters":{"location":"Varanasi, India","types":["restaurant","street_food","cuisine"],"keywords":"Bengali sweets, Banarasi paan, lassi","lat":25.3176,"lng":82.9739}}
+[INFO] [MCP] Tool completed successfully: placestools_search_places
+[WARN] Step 4 failed: Missing required parameters: query
+[INFO] [LLM Decision Engine] Executing step 5: personalizationtools_analyze_user_preferences
+[INFO] [MCP] Calling tool: personalizationtools_analyze_user_preferences | {"parameters":{"preferences":"heritage, food","travel_style":"rich_experience","must_visit":"Kashi Vishwanath Temple"}}
+[INFO] [MCP] Tool completed successfully: personalizationtools_analyze_user_preferences
+[WARN] Step 5 failed: Missing required parameters: user_profile
+[INFO] [LLM Decision Engine] Executing step 6: personalizationtools_get_local_insights
+[DEBUG] Mapped weather coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped places coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped places query: heritage, food
+[DEBUG] Mapped interests array: heritage, food
+[INFO] [MCP] Calling tool: personalizationtools_get_local_insights | {"parameters":{"location":"Varanasi, India","interests":["heritage, food"],"lat":25.3176,"lng":82.9739,"query":"heritage, food"}}
+[INFO] [MCP] Tool completed successfully: personalizationtools_get_local_insights
+[INFO] [LLM Decision Engine] Step 6 completed successfully
+[INFO] [LLM Decision Engine] Executing step 7: personalizationtools_find_hidden_gems
+[DEBUG] Mapped weather coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped places coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped places query: heritage, food
+[DEBUG] Mapped interests array: heritage, food
+[INFO] [MCP] Calling tool: personalizationtools_find_hidden_gems | {"parameters":{"location":"Varanasi, India","interests":["heritage, food"],"exclude":"tourist hotspots","lat":25.3176,"lng":82.9739,"query":"heritage, food"}}
+[INFO] [MCP] Tool completed successfully: personalizationtools_find_hidden_gems
+[INFO] [LLM Decision Engine] Step 7 completed successfully
+[INFO] [LLM Decision Engine] Executing step 8: bookingtools_search_accommodation
+[DEBUG] Mapped weather coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped places coordinates from geocoding: 25.3176, 82.9739
+[INFO] [MCP] Calling tool: bookingtools_search_accommodation | {"parameters":{"location":"Varanasi, India","check_in":"2025-11-05","check_out":"2025-11-09","budget":25000,"preferences":"heritage-style, near ghats","lat":25.3176,"lng":82.9739}}
+[INFO] [MCP] Tool completed successfully: bookingtools_search_accommodation
+[INFO] [LLM Decision Engine] Step 8 completed successfully
+[INFO] [LLM Decision Engine] Executing step 9: transportationtools_find_transport_options
+[INFO] [MCP] Calling tool: transportationtools_find_transport_options | {"parameters":{"from":"Varanasi, India","to":"Kashi Vishwanath Temple","options":["walking","auto-rickshaw","boat"]}}
+[INFO] [MCP] Tool completed successfully: transportationtools_find_transport_options
+[WARN] Step 9 failed: Missing required parameters: location
+[INFO] [LLM Decision Engine] Executing step 10: transportationtools_calculate_travel_matrix
+[DEBUG] Mapped travel matrix locations: 4 points
+[INFO] [MCP] Calling tool: transportationtools_calculate_travel_matrix | {"parameters":{"locations":["Kashi Vishwanath Temple","Dashashwamedh Ghat","Assi Ghat","top food spots from step 4"],"mode":"walking, auto","origins":["Kashi Vishwanath Temple","Dashashwamedh Ghat","Assi Ghat","top food spots from step 4"],"destinations":["Kashi Vishwanath Temple","Dashashwamedh Ghat","Assi Ghat","top food spots from step 4"]}}
+[INFO] [MCP] Tool completed successfully: transportationtools_calculate_travel_matrix
+[INFO] [LLM Decision Engine] Step 10 completed successfully
+[INFO] [LLM Decision Engine] Executing step 11: costtools_estimate_activity_cost
+[DEBUG] Mapped weather coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped places coordinates from geocoding: 25.3176, 82.9739
+[DEBUG] Mapped cost activity type: Kashi Vishwanath Temple visit,Ganges boat ride,heritage walk,food tasting tour
+[INFO] [MCP] Calling tool: costtools_estimate_activity_cost | {"parameters":{"activities":["Kashi Vishwanath Temple visit","Ganges boat ride","heritage walk","food tasting tour"],"location":"Varanasi, India","currency":"INR","lat":25.3176,"lng":82.9739,"activity_type":["Kashi Vishwanath Temple visit","Ganges boat ride","heritage walk","food tasting tour"]}}
+[INFO] [MCP] Tool completed successfully: costtools_estimate_activity_cost
+[INFO] [LLM Decision Engine] Step 11 completed successfully
+[INFO] [LLM Decision Engine] Executing step 12: costtools_calculate_budget_breakdown
+[DEBUG] Mapped budget breakdown parameters
+[INFO] [MCP] Calling tool: costtools_calculate_budget_breakdown | {"parameters":{"total_budget":25000,"categories":["accommodation","food","transport","activities","misc"],"itinerary_items":"from previous cost estimates","itinerary":{"days":[],"summary":{"total_cost":25000}},"user_profile":{"user":{"name":"Asha","language":"en","currency":"INR"},"budget_total":25000,"travel_dates":["2025-11-05","2025-11-08"],"location_base":"Varanasi, India","interests":["heritage","food"],"must_visit":["Kashi Vishwanath Temple"],"mobility":"none","priority":"rich_experience","booking_preferences":{"accommodation_class":"mid","transport":"train","refundable":true},"realtime_sensitivity":"medium"}}}
+[INFO] [MCP] Tool completed successfully: costtools_calculate_budget_breakdown
+[INFO] [LLM Decision Engine] Step 12 completed successfully
+[INFO] [LLM Decision Engine] Gathered data from 8 sources
+[ERROR] Error generating final itinerary: | {"error":"this.aiService.generateWithFallback is not a function","stack":"TypeError: this.aiService.generateWithFallback is not a function\n    at LLMDecisionEngine.generateFinalItinerary (C:\\Users\\Lenovo\\Desktop\\gen ai hackathon\\server\\src\\services\\mcp\\LLMDecisionEngine.js:447:45)\n    at LLMDecisionEngine.generateItinerary (C:\\Users\\Lenovo\\Desktop\\gen ai hackathon\\server\\src\\services\\mcp\\LLMDecisionEngine.js:80:36)\n    at async MCPItineraryGenerator.generateItinerary (C:\\Users\\Lenovo\\Desktop\\gen ai hackathon\\server\\src\\services\\mcpItineraryGenerator.js:14:25)\n    at async C:\\Users\\Lenovo\\Desktop\\gen ai hackathon\\server\\src\\routes\\mcpPlan.js:24:23"}
+[ERROR] [LLM Decision Engine] Error: | {"error":"this.aiService.generateWithFallback is not a function","stack":"TypeError: this.aiService.generateWithFallback is not a function\n    at LLMDecisionEngine.generateFinalItinerary (C:\\Users\\Lenovo\\Desktop\\gen ai hackathon\\server\\src\\services\\mcp\\LLMDecisionEngine.js:447:45)\n    at LLMDecisionEngine.generateItinerary (C:\\Users\\Lenovo\\Desktop\\gen ai hackathon\\server\\src\\services\\mcp\\LLMDecisionEngine.js:80:36)\n    at async MCPItineraryGenerator.generateItinerary (C:\\Users\\Lenovo\\Desktop\\gen ai hackathon\\server\\src\\services\\mcpItineraryGenerator.js:14:25)\n    at async C:\\Users\\Lenovo\\Desktop\\gen ai hackathon\\server\\src\\routes\\mcpPlan.js:24:23"}
+[INFO] [ChatService] Client disconnected: d83ce1dc-7ab4-47d0-b620-5745ed115ba3

@@ -24,12 +24,14 @@ const chatService = require('./services/chatService');
 
 // Import routes
 const mcpPlanRoutes = require('./routes/mcpPlan');
+const chatRoutes = require('./routes/chat');
 const bookingRoutes = require('./routes/booking');
 const emtRoutes = require('./routes/emt');
 const paymentRoutes = require('./routes/payment');
 
 // Routes 
 app.use('/api/mcp', mcpPlanRoutes);
+app.use('/api/chat', chatRoutes);
 app.use('/api/book', bookingRoutes);
 app.use('/api/emt', emtRoutes);
 app.use('/api/payment', paymentRoutes);

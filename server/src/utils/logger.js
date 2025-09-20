@@ -85,6 +85,16 @@ class Logger {
     this.log('info', `[${service}] ${message}`, context);
   }
 
+  // Special method for MCP Server logs
+  mcpServer(message, context = {}) {
+    this.log('info', `[MCP Server] ${message}`, context);
+  }
+
+  // Special method for Conversation Manager logs
+  conversationManager(message, context = {}) {
+    this.log('info', `[Conversation Manager] ${message}`, context);
+  }
+
   // Method to get recent logs (for debugging)
   getRecentLogs(lines = 50) {
     try {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { tripPlannerAPI } from '../services/api'
-import ChatInterface from '../components/ChatInterface'
+import DynamicChatInterface from '../components/DynamicChatInterface'
 
 const HomePage = ({ onItineraryGenerated }) => {
   const navigate = useNavigate()
@@ -487,7 +487,7 @@ const HomePage = ({ onItineraryGenerated }) => {
               </div>
             )}
 
-            <ChatInterface 
+            <DynamicChatInterface 
               roomId="itinerary-generation" 
               className="h-[600px]"
               onItineraryGenerated={handleItineraryGenerated}

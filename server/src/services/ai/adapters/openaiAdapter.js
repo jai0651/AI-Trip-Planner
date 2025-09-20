@@ -59,6 +59,42 @@ class OpenAIAdapter {
     }
   }
 
+  /**
+   * Generate conversation response with message array
+   */
+  async generateConversation(messages, options = {}) {
+    if (!this.isAvailable()) {
+      throw new Error('OpenAI adapter not available - missing API key');
+    }
+
+    try {
+      const startTime = Date.now();
+      
+      const response = await this.openai.chat.completions.create({
+        model: options.model || this.config.model,
+        messages: messages,
+        temperature: options.temperature || this.config.temperature,
+        max_tokens: options.maxTokens || this.config.maxTokens,
+        timeout: this.config.timeout
+      });
+
+      const responseTime = Date.now() - startTime;
+      console.log(`[OpenAI] Conversation response generated in ${responseTime}ms`);
+
+      return {
+        content: response.choices[0].message.content,
+        usage: response.usage,
+        responseTime,
+        backend: 'openai',
+        model: options.model || this.config.model
+      };
+
+    } catch (error) {
+      console.error('[OpenAI] Error generating conversation response:', error);
+      throw new Error(`OpenAI conversation generation failed: ${error.message}`);
+    }
+  }
+
   getSystemPrompt(type = 'general') {
     const prompts = {
       itinerary: `You are an expert AI travel planner. Generate detailed, personalized itineraries in valid JSON format. Always include specific times, costs, and local insights. Be creative but practical.`,

@@ -168,17 +168,17 @@ Return your plan as JSON in this format:
         logger.llmDecision(`Executing step ${step.step}: ${step.tool}`);
         
         // Update parameters with data from previous steps
-        const updatedParameters = this.updateParametersWithContext(step.parameters, gatheredData, context);
+        // const updatedParameters = this.updateParametersWithContext(step.parameters, gatheredData, context);
         
         // Send tool execution start update
-        chatService.sendToolExecution(roomId, step.tool, updatedParameters, {
+        chatService.sendToolExecution(roomId, step.tool, step.parameters, {
           status: 'starting',
           purpose: step.purpose,
           step: step.step,
           progress: Math.round(progress)
         });
         
-        const result = await this.toolRegistry.callTool(step.tool, updatedParameters);
+        const result = await this.toolRegistry.callTool(step.tool, step.parameters);
         
         if (result.success) {
           gatheredData[step.tool] = result.data;

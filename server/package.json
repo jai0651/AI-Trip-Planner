@@ -7,6 +7,7 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "test": "jest",
+    "debug": "node --inspect src/index.js",
     "test:all": "node src/tests/runTests.js --all",
     "test:google": "node src/tests/runTests.js --test google",
     "test:weather": "node src/tests/runTests.js --test weather",
