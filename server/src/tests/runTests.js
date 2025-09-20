@@ -41,6 +41,11 @@ const testSuites = [
     name: 'API Integration Tests',
     file: 'integration.test.js',
     description: 'Tests end-to-end API workflows and error handling'
+  },
+  {
+    name: 'Chat System Integration',
+    file: 'chatSystem.test.js',
+    description: 'Tests WebSocket chat system, real-time updates, and room management'
   }
 ];
 

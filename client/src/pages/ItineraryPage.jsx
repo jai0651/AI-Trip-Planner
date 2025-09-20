@@ -103,6 +103,12 @@ const ItineraryPage = ({ itinerary }) => {
             </div>
             <div className="flex space-x-4">
               <button
+                onClick={() => navigate('/itinerary-ready')}
+                className="btn-secondary"
+              >
+                Back to Summary
+              </button>
+              <button
                 onClick={() => navigate('/')}
                 className="btn-secondary"
               >

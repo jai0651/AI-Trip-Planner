@@ -10,17 +10,18 @@ router.post('/', async (req, res) => {
     // Validate request body
     const validationResult = userProfileSchema.safeParse(req.body);
     if (!validationResult.success) {
-      return res.status(400).json({
+      return res.status(400).json({ 
         error: 'Invalid request data',
         details: validationResult.error.errors
       });
     }
 
     const userProfile = validationResult.data;
+    const roomId = req.query.room || req.body.roomId || 'default';
     
     // Generate itinerary using MCP approach
     const generator = new MCPItineraryGenerator();
-    const itinerary = await generator.generateItinerary(userProfile);
+    const itinerary = await generator.generateItinerary(userProfile, roomId);
     
     res.json({
       success: true,

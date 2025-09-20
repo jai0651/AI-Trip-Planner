@@ -1,3 +1,7 @@
+// Load environment variables
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+
 const MCPToolRegistry = require('../services/mcp/MCPToolRegistry');
 const LocationTools = require('../services/mcp/tools/LocationTools');
 const PlacesTools = require('../services/mcp/tools/PlacesTools');

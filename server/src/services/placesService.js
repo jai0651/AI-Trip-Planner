@@ -3,7 +3,7 @@ const axios = require('axios');
 class PlacesService {
   constructor() {
     this.apiKey = process.env.GOOGLE_MAPS_API_KEY;
-    this.baseUrl = 'https://maps.googleapis.com/maps/api';
+    this.baseUrl = 'https://places.googleapis.com/v1';
     this.cache = new Map();
     this.cacheTimeout = 5 * 60 * 1000; // 5 minutes
   }
@@ -20,30 +20,14 @@ class PlacesService {
     }
 
     try {
-      const response = await axios.get(`${this.baseUrl}/geocode/json`, {
-        params: {
-          address: location,
-          key: this.apiKey
-        }
-      });
-
-      if (response.data.status === 'OK' && response.data.results.length > 0) {
-        const result = response.data.results[0];
-        const geocodeData = {
-          lat: result.geometry.location.lat,
-          lng: result.geometry.location.lng,
-          formatted_address: result.formatted_address,
-          place_id: result.place_id
-        };
-        this.setCached(cacheKey, geocodeData);
-        return geocodeData;
+      const response = await this.getPlacesTextSearch(location);
+      if (response) {
+        this.setCached(cacheKey, response);
+        return response;
       }
-      
-      // If geocoding fails, try fallback
-      console.warn(`Geocoding failed for "${location}", using fallback`);
-      return this.getFallbackLocation(location);
+      throw new Error(`No geocoding results found for "${location}"`);
     } catch (error) {
-      console.error('Geocoding error:', error.message);
+      console.error('Places API error:', error.message);
       console.warn(`Using fallback location for "${location}"`);
       return this.getFallbackLocation(location);
     }
@@ -61,42 +45,14 @@ class PlacesService {
     }
 
     try {
-      // Map interests to Google Places types
-      const placeTypes = this.mapInterestToPlaceType(interest);
-      
-      const response = await axios.get(`${this.baseUrl}/place/nearbysearch/json`, {
-        params: {
-          location: `${lat},${lng}`,
-          radius: radius,
-          type: placeTypes,
-          key: this.apiKey
-        }
-      });
-
-      if (response.data.status === 'OK') {
-        const places = response.data.results
-          .filter(place => place.rating >= 4.0)
-          .map(place => ({
-            place_id: place.place_id,
-            name: place.name,
-            rating: place.rating,
-            user_ratings_total: place.user_ratings_total || 0,
-            price_level: place.price_level || 0,
-            types: place.types,
-            geometry: place.geometry,
-            vicinity: place.vicinity,
-            business_status: place.business_status
-          }));
-
-        this.setCached(cacheKey, places);
-        return places;
+      const response = await this.getPlacesNearbySearch(lat, lng, interest, radius);
+      if (response) {
+        this.setCached(cacheKey, response);
+        return response;
       }
-      
-      // If places search fails, try fallback
-      console.warn(`Places search failed for interest "${interest}", using fallback`);
-      return this.getFallbackPlaces(interest);
+      throw new Error(`No places found for interest "${interest}"`);
     } catch (error) {
-      console.error('Places search error:', error.message);
+      console.error('Places API error:', error.message);
       console.warn(`Using fallback places for interest "${interest}"`);
       return this.getFallbackPlaces(interest);
     }
@@ -134,21 +90,103 @@ class PlacesService {
       throw new Error('Place details not found');
     } catch (error) {
       console.error('Place details error:', error.message);
-      throw new Error('Failed to get place details');
+      console.warn(`Place details failed for place_id "${placeId}", using fallback`);
+      return this.getFallbackPlaceDetails(placeId);
     }
+  }
+
+  async getPlacesTextSearch(location) {
+    const requestBody = {
+      textQuery: location,
+      maxResultCount: 1,
+      locationBias: {
+        region: 'IN' // India region bias
+      }
+    };
+
+    const response = await axios.post(`${this.baseUrl}/places:searchText`, requestBody, {
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': this.apiKey,
+        'X-Goog-FieldMask': 'places.id,places.displayName,places.location,places.formattedAddress'
+      }
+    });
+
+    if (response.data && response.data.places && response.data.places.length > 0) {
+      const place = response.data.places[0];
+      return {
+        lat: place.location.latitude,
+        lng: place.location.longitude,
+        formatted_address: place.formattedAddress,
+        place_id: place.id
+      };
+    }
+    
+    return null;
+  }
+
+  async getPlacesNearbySearch(lat, lng, interest, radius) {
+    const placeTypes = this.mapInterestToPlaceType(interest);
+    
+    const requestBody = {
+      includedTypes: placeTypes,
+      maxResultCount: 20,
+      locationRestriction: {
+        circle: {
+          center: {
+            latitude: lat,
+            longitude: lng
+          },
+          radius: radius
+        }
+      }
+    };
+
+    const response = await axios.post(`${this.baseUrl}/places:searchNearby`, requestBody, {
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': this.apiKey,
+        'X-Goog-FieldMask': 'places.id,places.displayName,places.rating,places.userRatingCount,places.priceLevel,places.types,places.location,places.formattedAddress,places.businessStatus'
+      }
+    });
+
+    if (response.data && response.data.places) {
+      const places = response.data.places
+        .filter(place => place.rating >= 4.0)
+        .map(place => ({
+          place_id: place.id,
+          name: place.displayName.text,
+          rating: place.rating,
+          user_ratings_total: place.userRatingCount || 0,
+          price_level: place.priceLevel || 0,
+          types: place.types,
+          geometry: {
+            location: {
+              lat: place.location.latitude,
+              lng: place.location.longitude
+            }
+          },
+          vicinity: place.formattedAddress,
+          business_status: place.businessStatus
+        }));
+
+      return places;
+    }
+    
+    return null;
   }
 
   mapInterestToPlaceType(interest) {
     const interestMap = {
-      'heritage': 'museum|art_gallery|church|mosque|temple|historical_site',
-      'food': 'restaurant|food|cafe|bakery',
-      'nightlife': 'bar|night_club|casino',
-      'adventure': 'park|zoo|aquarium|amusement_park',
-      'shopping': 'shopping_mall|store|market',
-      'nature': 'park|zoo|aquarium|natural_feature',
-      'culture': 'museum|art_gallery|theater|library'
+      'heritage': ['museum', 'art_gallery', 'church', 'mosque', 'temple', 'historical_site'],
+      'food': ['restaurant', 'food', 'cafe', 'bakery'],
+      'nightlife': ['bar', 'night_club', 'casino'],
+      'adventure': ['park', 'zoo', 'aquarium', 'amusement_park'],
+      'shopping': ['shopping_mall', 'store', 'market'],
+      'nature': ['park', 'zoo', 'aquarium', 'natural_feature'],
+      'culture': ['museum', 'art_gallery', 'theater', 'library']
     };
-    return interestMap[interest] || 'tourist_attraction';
+    return interestMap[interest] || ['tourist_attraction'];
   }
 
   getCached(key) {
@@ -323,6 +361,42 @@ class PlacesService {
     const places = fallbackPlaces[interest] || fallbackPlaces['heritage'];
     console.log(`Using fallback places for interest "${interest}": ${places.length} places`);
     return places;
+  }
+
+  getFallbackPlaceDetails(placeId) {
+    // Create fallback place details based on place_id
+    const fallbackDetails = {
+      place_id: placeId,
+      name: placeId.includes('heritage') ? 'Historic Temple' : 
+            placeId.includes('food') ? 'Traditional Restaurant' :
+            placeId.includes('culture') ? 'Art Gallery' :
+            placeId.includes('adventure') ? 'Adventure Park' : 'Sample Place',
+      rating: 4.2,
+      formatted_address: 'Sample Address, Varanasi, India',
+      opening_hours: {
+        open_now: true,
+        weekday_text: ['Monday: 9:00 AM – 6:00 PM', 'Tuesday: 9:00 AM – 6:00 PM']
+      },
+      price_level: 2,
+      reviews: [
+        {
+          author_name: 'Sample Reviewer',
+          rating: 5,
+          text: 'Great place to visit!',
+          time: Date.now()
+        }
+      ],
+      photos: [
+        {
+          photo_reference: 'sample_photo_ref',
+          height: 400,
+          width: 600
+        }
+      ]
+    };
+    
+    console.log(`Using fallback place details for place_id "${placeId}"`);
+    return fallbackDetails;
   }
 }
 

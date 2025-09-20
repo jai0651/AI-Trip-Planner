@@ -14,6 +14,7 @@
     "test:mcp": "node src/tests/runTests.js --test mcp",
     "test:booking": "node src/tests/runTests.js --test booking",
     "test:integration": "node src/tests/runTests.js --test integration",
+    "test:chat": "node src/tests/runTests.js --test chat",
     "test:individual": "node src/tests/runTests.js",
     "ai:test": "node src/services/ai/test-ai.js"
   },
@@ -27,7 +28,8 @@
     "node-fetch": "^3.3.2",
     "openai": "^4.20.1",
     "@huggingface/inference": "^2.6.4",
-    "node-llama-cpp": "^2.0.0"
+    "node-llama-cpp": "^2.0.0",
+    "ws": "^8.14.2"
   },
   "devDependencies": {
     "nodemon": "^3.0.1",

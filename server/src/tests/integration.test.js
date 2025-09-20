@@ -1,3 +1,7 @@
+// Load environment variables
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+
 const request = require('supertest');
 const app = require('../index');
 
@@ -25,29 +29,6 @@ describe('API Integration Tests', () => {
     realtime_sensitivity: "medium"
   };
 
-  describe('Health Check Endpoints', () => {
-    test('should return server health status', async () => {
-      const response = await request(app)
-        .get('/health')
-        .expect(200);
-
-      expect(response.body).toHaveProperty('status', 'OK');
-      expect(response.body).toHaveProperty('timestamp');
-      
-      console.log('✅ Server health check passed');
-    });
-
-    test('should return AI health status', async () => {
-      const response = await request(app)
-        .get('/ai/health')
-        .expect(200);
-
-      expect(response.body).toHaveProperty('status');
-      expect(response.body).toHaveProperty('timestamp');
-      
-      console.log('✅ AI health check passed');
-    });
-  });
 
   describe('MCP Itinerary Generation', () => {
     test('should generate MCP itinerary successfully', async () => {

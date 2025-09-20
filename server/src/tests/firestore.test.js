@@ -1,3 +1,7 @@
+// Load environment variables
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+
 // Mock Firestore for testing since we don't have actual Firestore setup
 const mockFirestore = {
   collection: jest.fn(() => ({
@@ -19,7 +23,7 @@ const mockFirestore = {
         ]
       }))
     }))
-  })
+  }))
 };
 
 // Mock the Firestore service

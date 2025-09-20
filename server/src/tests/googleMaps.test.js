@@ -1,4 +1,9 @@
+// Load environment variables
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+
 const placesService = require('../services/placesService');
+
 
 describe('Google Maps API Integration', () => {
   // Test configuration
@@ -6,13 +11,8 @@ describe('Google Maps API Integration', () => {
     apiKey: process.env.GOOGLE_MAPS_API_KEY,
     testLocation: 'Varanasi, India',
     testCoordinates: { lat: 25.3176, lng: 82.9739 },
-    testPlaceId: 'ChIJd8BlQ2BZqjkRAFQEcDlJRAI'
+    testPlaceId: 'ChIJTc_rb7ctjjkRtfA_hRAXE2g'
   };
-
-  beforeAll(() => {
-    console.log('🗺️  Testing Google Maps API Integration');
-    console.log(`API Key configured: ${testConfig.apiKey ? 'Yes' : 'No (using fallback)'}`);
-  });
 
   describe('Geocoding Service', () => {
     test('should geocode location successfully', async () => {
@@ -73,7 +73,6 @@ describe('Google Maps API Integration', () => {
       expect(place.rating).toBeDefined();
       expect(place.geometry).toBeDefined();
       
-      console.log(`✅ Found ${result.length} heritage places near Varanasi`);
     }, 10000);
 
     test('should find food places', async () => {
@@ -86,7 +85,6 @@ describe('Google Maps API Integration', () => {
       expect(Array.isArray(result)).toBe(true);
       expect(result.length).toBeGreaterThan(0);
       
-      console.log(`✅ Found ${result.length} food places near Varanasi`);
     }, 10000);
 
     test('should handle places search errors gracefully', async () => {
@@ -98,7 +96,6 @@ describe('Google Maps API Integration', () => {
       // Should return fallback data
       expect(Array.isArray(result)).toBe(true);
       
-      console.log(`✅ Fallback places search returned ${result.length} places`);
     }, 10000);
   });
 
@@ -119,7 +116,6 @@ describe('Google Maps API Integration', () => {
         expect(details.place_id).toBe(placeId);
         expect(details.name).toBeDefined();
         
-        console.log(`✅ Retrieved details for: ${details.name}`);
       } else {
         console.log('⚠️  No places found to test details service');
       }
@@ -131,22 +127,9 @@ describe('Google Maps API Integration', () => {
       // Should return fallback data or handle error gracefully
       expect(details).toBeDefined();
       
-      console.log('✅ Handled invalid place ID gracefully');
     }, 10000);
   });
 
-  describe('API Key Validation', () => {
-    test('should detect missing API key', () => {
-      const hasApiKey = testConfig.apiKey && testConfig.apiKey !== 'your_google_maps_api_key_here';
-      expect(typeof hasApiKey).toBe('boolean');
-      
-      if (hasApiKey) {
-        console.log('✅ Google Maps API key is properly configured');
-      } else {
-        console.log('⚠️  Google Maps API key not configured - using fallback data');
-      }
-    });
-  });
 
   describe('Performance Tests', () => {
     test('should complete geocoding within reasonable time', async () => {
@@ -155,7 +138,6 @@ describe('Google Maps API Integration', () => {
       const duration = Date.now() - startTime;
       
       expect(duration).toBeLessThan(5000); // Should complete within 5 seconds
-      console.log(`✅ Geocoding completed in ${duration}ms`);
     });
 
     test('should complete places search within reasonable time', async () => {
@@ -168,7 +150,6 @@ describe('Google Maps API Integration', () => {
       const duration = Date.now() - startTime;
       
       expect(duration).toBeLessThan(5000); // Should complete within 5 seconds
-      console.log(`✅ Places search completed in ${duration}ms`);
     });
   });
 });

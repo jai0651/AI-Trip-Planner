@@ -33,8 +33,8 @@ api.interceptors.response.use(
 
 export const tripPlannerAPI = {
   // Generate itinerary
-  generateItinerary: async (userProfile) => {
-    const response = await api.post('/api/plan', userProfile)
+  generateItinerary: async (userProfile, roomId = 'itinerary-generation') => {
+    const response = await api.post(`/api/mcp?room=${roomId}`, userProfile)
     return response.data
   },
 

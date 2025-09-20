@@ -35,7 +35,7 @@ class EMTService {
     
     // Filter by location if provided
     const filteredItems = location ? 
-      items.filter(item => item.location.toLowerCase().includes(location.toLowerCase())) :
+      items.filter(item => (item.location || '').toLowerCase().includes(location.toLowerCase())) :
       items;
 
     return {

@@ -1,3 +1,7 @@
+// Load environment variables
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+
 const weatherService = require('../services/weatherService');
 
 describe('OpenWeather API Integration', () => {
@@ -8,10 +12,6 @@ describe('OpenWeather API Integration', () => {
     testDates: ['2025-12-01', '2025-12-02', '2025-12-03']
   };
 
-  beforeAll(() => {
-    console.log('🌤️  Testing OpenWeather API Integration');
-    console.log(`API Key configured: ${testConfig.apiKey ? 'Yes' : 'No (using mock data)'}`);
-  });
 
   describe('Weather Forecast Service', () => {
     test('should get weather forecast successfully', async () => {

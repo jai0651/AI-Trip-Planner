@@ -5,6 +5,7 @@ const TransportationTools = require('./tools/TransportationTools');
 const BookingTools = require('./tools/BookingTools');
 const CostTools = require('./tools/CostTools');
 const PersonalizationTools = require('./tools/PersonalizationTools');
+const logger = require('../../utils/logger');
 
 class MCPToolRegistry {
   constructor() {
@@ -59,12 +60,12 @@ class MCPToolRegistry {
     }
 
     try {
-      console.log(`[MCP] Calling tool: ${toolName} with params:`, parameters);
+      logger.toolExecution(toolName, 'Calling tool', { parameters });
       const result = await tool.instance[tool.method](parameters);
-      console.log(`[MCP] Tool ${toolName} completed successfully`);
+      logger.toolExecution(toolName, 'Tool completed successfully');
       return result;
     } catch (error) {
-      console.error(`[MCP] Tool ${toolName} failed:`, error.message);
+      logger.error(`Tool ${toolName} failed:`, { error: error.message, toolName });
       throw error;
     }
   }

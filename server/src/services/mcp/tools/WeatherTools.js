@@ -115,22 +115,31 @@ class WeatherTools extends BaseTool {
 
   // Helper methods
   generateWeatherSummary(forecast) {
-    if (!forecast || forecast.length === 0) {
+    if (!forecast || !Array.isArray(forecast) || forecast.length === 0) {
       return 'No weather data available';
     }
 
-    const temperatures = forecast.map(day => day.temperature);
-    const conditions = forecast.map(day => day.condition);
-    
-    return {
-      temperature_range: {
-        min: Math.min(...temperatures),
-        max: Math.max(...temperatures)
-      },
-      most_common_condition: this.getMostCommon(conditions),
-      rain_probability: forecast.filter(day => day.condition.includes('rain')).length / forecast.length,
-      overall_outlook: this.getOverallOutlook(forecast)
-    };
+    try {
+      const temperatures = forecast.map(day => 
+        typeof day.temperature === 'object' ? 
+          (day.temperature.min + day.temperature.max) / 2 : 
+          day.temperature
+      );
+      const conditions = forecast.map(day => day.condition || day.conditions);
+      
+      return {
+        temperature_range: {
+          min: Math.min(...temperatures),
+          max: Math.max(...temperatures)
+        },
+        most_common_condition: this.getMostCommon(conditions),
+        rain_probability: forecast.filter(day => (day.condition || day.conditions || '').includes('rain')).length / forecast.length,
+        overall_outlook: this.getOverallOutlook(forecast)
+      };
+    } catch (error) {
+      console.error('[WeatherTools] Error generating weather summary:', error);
+      return 'Weather data available but summary generation failed';
+    }
   }
 
   getMostCommon(arr) {

@@ -6,26 +6,95 @@ class MCPItineraryGenerator {
     this.decisionEngine = new LLMDecisionEngine();
   }
 
-  async generateItinerary(userProfile) {
+  async generateItinerary(userProfile, roomId = 'default') {
     try {
       console.log(`[MCP Generator] Starting MCP-based itinerary generation for ${userProfile.user.name}`);
       
       // Use the LLM Decision Engine to intelligently gather information and generate itinerary
-      const itinerary = await this.decisionEngine.generateItinerary(userProfile);
+      const itinerary = await this.decisionEngine.generateItinerary(userProfile, roomId);
       
       // Post-process the itinerary to ensure it meets our standards
       const enhancedItinerary = await this.enhanceItinerary(itinerary, userProfile);
       
       console.log(`[MCP Generator] Successfully generated itinerary with ${enhancedItinerary.days?.length || 0} days`);
-      return enhancedItinerary;
+    return enhancedItinerary;
 
-    } catch (error) {
-      console.error('[MCP Generator] Error generating itinerary:', error);
-      
-      // Fallback to a simple itinerary if MCP approach fails
-      console.log('[MCP Generator] Falling back to simple itinerary generation');
-      return await this.generateFallbackItinerary(userProfile);
-    }
+  } catch (error) {
+    console.error('[MCP Generator] Error generating itinerary:', error);
+    
+    // Fallback to a simple itinerary if MCP approach fails
+    console.log('[MCP Generator] Falling back to simple itinerary generation');
+    return await this.generateFallbackItinerary(userProfile);
+  }
+}
+
+  async generateFallbackItinerary(userProfile) {
+    console.log('[MCP Generator] Generating fallback itinerary');
+    
+    const { v4: uuidv4 } = require('uuid');
+    const tripId = uuidv4();
+    
+    // Create a simple fallback itinerary
+    const itinerary = {
+      trip_id: tripId,
+      user: userProfile.user,
+      location: userProfile.location_base,
+      duration_days: userProfile.travel_dates.length,
+      summary: {
+        total_cost: userProfile.budget_total,
+        currency: userProfile.user.currency,
+        duration_days: userProfile.travel_dates.length,
+        main_themes: userProfile.interests,
+        human: "A basic itinerary generated as fallback when AI planning failed.",
+        top_3_justifications: [
+          "Fallback generation due to AI service issues",
+          "Basic structure based on your preferences",
+          "Ready for manual customization"
+        ]
+      },
+      days: userProfile.travel_dates.map((date, index) => ({
+        date: date,
+        day_number: index + 1,
+        activities: [
+          {
+            time: "09:00",
+            name: `Day ${index + 1} Activity`,
+            description: `Explore ${userProfile.location_base}`,
+            duration: "2-3 hours",
+            cost: { amount: 500, currency: userProfile.user.currency }
+          },
+          {
+            time: "14:00",
+            name: "Lunch",
+            description: "Local cuisine experience",
+            duration: "1 hour",
+            cost: { amount: 300, currency: userProfile.user.currency }
+          },
+          {
+            time: "16:00",
+            name: "Evening Activity",
+            description: "Cultural exploration",
+            duration: "2 hours",
+            cost: { amount: 400, currency: userProfile.user.currency }
+          }
+        ]
+      })),
+      bookable_items: [],
+      alternatives: {},
+      warnings: [
+        "This is a fallback itinerary generated due to AI service issues",
+        "Please review and customize activities based on your preferences",
+        "Consider checking local attractions and opening hours"
+      ],
+      meta: {
+        token_usage_estimate: 0,
+        generator_version: 'mcp-fallback-v1',
+        generated_at: new Date().toISOString(),
+        fallback_reason: 'AI service unavailable'
+      }
+    };
+    
+    return itinerary;
   }
 
   async enhanceItinerary(itinerary, userProfile) {
@@ -85,98 +154,6 @@ class MCPItineraryGenerator {
     return bookableItems;
   }
 
-  async generateFallbackItinerary(userProfile) {
-    // Simple fallback itinerary when MCP approach fails
-    const days = [];
-    const duration = userProfile.travel_dates.length;
-
-    for (let i = 0; i < duration; i++) {
-      const date = userProfile.travel_dates[i];
-      const dayIndex = i + 1;
-
-      const segments = [
-        {
-          time_start: '09:00',
-          time_end: '12:00',
-          type: 'visit',
-          title: `${userProfile.interests[0] || 'Heritage'} Site Visit`,
-          place_id: `fallback_${i}_1`,
-          address: 'City Center',
-          estimated_cost: 500,
-          notes: 'Explore local attractions',
-          booking_reference: null
-        },
-        {
-          time_start: '12:00',
-          time_end: '13:00',
-          type: 'food',
-          title: 'Lunch',
-          place_id: null,
-          address: 'Local Restaurant',
-          estimated_cost: 300,
-          notes: 'Local cuisine experience',
-          booking_reference: null
-        },
-        {
-          time_start: '14:00',
-          time_end: '17:00',
-          type: 'visit',
-          title: 'Cultural Experience',
-          place_id: `fallback_${i}_2`,
-          address: 'Cultural District',
-          estimated_cost: 400,
-          notes: 'Immerse in local culture',
-          booking_reference: null
-        },
-        {
-          time_start: '19:00',
-          time_end: '20:00',
-          type: 'food',
-          title: 'Dinner',
-          place_id: null,
-          address: 'Local Restaurant',
-          estimated_cost: 500,
-          notes: 'Traditional dinner',
-          booking_reference: null
-        }
-      ];
-
-      days.push({
-        date: date,
-        day_index: dayIndex,
-        segments: segments,
-        daily_cost: segments.reduce((sum, seg) => sum + seg.estimated_cost, 0),
-        hidden_gem: 'Explore local markets and street food'
-      });
-    }
-
-    const totalCost = days.reduce((sum, day) => sum + day.daily_cost, 0);
-
-    return {
-      trip_id: uuidv4(),
-      user: userProfile.user,
-      summary: {
-        total_cost: totalCost,
-        currency: userProfile.user.currency,
-        duration_days: duration,
-        main_themes: userProfile.interests.slice(0, 3),
-        human: `A ${duration}-day ${userProfile.priority.replace('_', ' ')} trip to ${userProfile.location_base} focusing on ${userProfile.interests.join(', ')}. Total estimated cost: ${userProfile.user.currency} ${totalCost.toLocaleString()}.`,
-        top_3_justifications: [
-          'Curated experiences based on your interests',
-          'Optimized for your travel style and budget',
-          'Includes local insights and hidden gems'
-        ]
-      },
-      days: days,
-      bookable_items: await this.getBookableItems({ days }, userProfile),
-      alternatives: {},
-      warnings: ['Generated using fallback method - consider upgrading for more personalized experience'],
-      meta: {
-        token_usage_estimate: 0,
-        generator_version: 'mcp-fallback-v1'
-      }
-    };
-  }
 }
 
 module.exports = MCPItineraryGenerator;

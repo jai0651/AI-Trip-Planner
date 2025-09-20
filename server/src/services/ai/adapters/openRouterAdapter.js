@@ -90,7 +90,7 @@ class OpenRouterAdapter {
 
   getSystemPrompt(type = 'general') {
     const prompts = {
-      itinerary: `You are an expert AI travel planner. Generate detailed, personalized itineraries in valid JSON format. Always include specific times, costs, and local insights. Be creative but practical.`,
+      planning: `You are an expert AI travel planner. Generate detailed, personalized itineraries in valid JSON format. Always include specific times, costs, and local insights. Be creative but practical.`,
       
       personalization: `You are a travel personalization AI. Modify itineraries to better match user preferences while maintaining feasibility. Provide detailed reasoning for changes.`,
       
@@ -138,27 +138,27 @@ class OpenRouterAdapter {
     return this.isAvailableFlag && !!this.config.apiKey;
   }
 
-  async testConnection() {
-    try {
-      const testPrompt = "Hello, are you working?";
-      const response = await this.generate(testPrompt, { 
-        temperature: 0.1,
-        maxTokens: 50 
-      });
+//   async testConnection() {
+//     try {
+//       const testPrompt = "Hello, are you working?";
+//       const response = await this.generate(testPrompt, { 
+//         temperature: 0.1,
+//         maxTokens: 50 
+//       });
       
-      return {
-        available: true,
-        response: response.content.substring(0, 100) + '...',
-        model: this.config.model,
-        provider: this.extractProvider(this.config.model)
-      };
-    } catch (error) {
-      return {
-        available: false,
-        error: error.message
-      };
-    }
-  }
+//       return {
+//         available: true,
+//         response: response.content.substring(0, 100) + '...',
+//         model: this.config.model,
+//         provider: this.extractProvider(this.config.model)
+//       };
+//     } catch (error) {
+//       return {
+//         available: false,
+//         error: error.message
+//       };
+//     }
+//   }
 
   getCostEstimate(tokens, modelName = null) {
     const model = modelName || this.config.model;

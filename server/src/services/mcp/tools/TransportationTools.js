@@ -1,5 +1,5 @@
 const BaseTool = require('./BaseTool');
-const directionsService = require('../../directionsService');
+const distanceMatrixService = require('../../distanceMatrixService');
 
 class TransportationTools extends BaseTool {
   constructor() {
@@ -8,16 +8,16 @@ class TransportationTools extends BaseTool {
 
   getAvailableMethods() {
     return [
-      'get_directions',
       'estimate_travel_time',
+      'calculate_travel_matrix',
       'find_transport_options'
     ];
   }
 
   getMethodDescription(method) {
     const descriptions = {
-      'get_directions': 'Get detailed directions between two locations',
-      'estimate_travel_time': 'Estimate travel time between locations',
+      'estimate_travel_time': 'Estimate travel time between two locations',
+      'calculate_travel_matrix': 'Calculate travel times between multiple locations (for itinerary optimization)',
       'find_transport_options': 'Find available transportation options'
     };
     return descriptions[method] || 'Transportation tool method';
@@ -25,15 +25,15 @@ class TransportationTools extends BaseTool {
 
   getMethodParameters(method) {
     const parameters = {
-      'get_directions': {
-        origin: { type: 'string', required: true, description: 'Starting location' },
-        destination: { type: 'string', required: true, description: 'Destination location' },
-        mode: { type: 'string', required: false, description: 'Transport mode (driving, walking, transit)' }
-      },
       'estimate_travel_time': {
         origin: { type: 'object', required: true, description: 'Origin coordinates {lat, lng}' },
         destination: { type: 'object', required: true, description: 'Destination coordinates {lat, lng}' },
-        mode: { type: 'string', required: false, description: 'Transport mode' }
+        mode: { type: 'string', required: false, description: 'Transport mode (driving, walking, transit)' }
+      },
+      'calculate_travel_matrix': {
+        origins: { type: 'array', required: true, description: 'Array of origin coordinates [{lat, lng}, ...]' },
+        destinations: { type: 'array', required: true, description: 'Array of destination coordinates [{lat, lng}, ...]' },
+        mode: { type: 'string', required: false, description: 'Transport mode (driving, walking, transit)' }
       },
       'find_transport_options': {
         location: { type: 'string', required: true, description: 'Location to search from' },
@@ -43,24 +43,24 @@ class TransportationTools extends BaseTool {
     return parameters[method] || {};
   }
 
-  async get_directions(parameters) {
+  async calculate_travel_matrix(parameters) {
     try {
-      this.validateParameters(parameters, ['origin', 'destination']);
+      this.validateParameters(parameters, ['origins', 'destinations']);
       
-      const { origin, destination, mode = 'driving' } = parameters;
-      const directions = await directionsService.getDirections(origin, destination, mode);
+      const { origins, destinations, mode = 'driving' } = parameters;
+      const matrix = await distanceMatrixService.getDistanceMatrix(origins, destinations, mode);
       
       return this.formatResponse({
-        origin: origin,
-        destination: destination,
+        origins: origins,
+        destinations: destinations,
         mode: mode,
-        directions: directions,
-        total_duration: directions.duration,
-        total_distance: directions.distance
-      }, true, `Retrieved directions from ${origin} to ${destination}`);
+        matrix: matrix,
+        total_origins: origins.length,
+        total_destinations: destinations.length
+      }, true, `Calculated travel matrix for ${origins.length} origins and ${destinations.length} destinations`);
       
     } catch (error) {
-      return this.handleError(error, 'get_directions');
+      return this.handleError(error, 'calculate_travel_matrix');
     }
   }
 
@@ -70,22 +70,39 @@ class TransportationTools extends BaseTool {
       
       const { origin, destination, mode = 'driving' } = parameters;
       
-      // Simple distance-based estimation
-      const distance = this.calculateDistance(
-        origin.lat, origin.lng,
-        destination.lat, destination.lng
-      );
+      // Use Distance Matrix API for accurate travel time estimation
+      const matrix = await distanceMatrixService.getDistanceMatrix([origin], [destination], mode);
       
-      const estimatedTime = this.estimateTimeByMode(distance, mode);
-      
-      return this.formatResponse({
-        origin: origin,
-        destination: destination,
-        mode: mode,
-        distance_km: Math.round(distance / 1000 * 100) / 100,
-        estimated_time_minutes: estimatedTime,
-        estimated_time_hours: Math.round(estimatedTime / 60 * 100) / 100
-      }, true, `Estimated travel time: ${estimatedTime} minutes`);
+      if (matrix && matrix.rows && matrix.rows[0] && matrix.rows[0][0]) {
+        const result = matrix.rows[0][0];
+        
+        return this.formatResponse({
+          origin: origin,
+          destination: destination,
+          mode: mode,
+          distance: result.distance,
+          duration: result.duration,
+          status: result.status
+        }, true, `Estimated travel time: ${result.duration?.text || 'Unknown'}`);
+      } else {
+        // Fallback to simple calculation
+        const distance = this.calculateDistance(
+          origin.lat, origin.lng,
+          destination.lat, destination.lng
+        );
+        
+        const estimatedTime = this.estimateTimeByMode(distance, mode);
+        
+        return this.formatResponse({
+          origin: origin,
+          destination: destination,
+          mode: mode,
+          distance_km: Math.round(distance / 1000 * 100) / 100,
+          estimated_time_minutes: estimatedTime,
+          estimated_time_hours: Math.round(estimatedTime / 60 * 100) / 100,
+          fallback: true
+        }, true, `Estimated travel time: ${estimatedTime} minutes (fallback)`);
+      }
       
     } catch (error) {
       return this.handleError(error, 'estimate_travel_time');

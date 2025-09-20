@@ -14,9 +14,62 @@ class WeatherService {
     if (cached) return cached;
 
     try {
-      // For demo purposes, we'll simulate weather data
-      // In production, you would call the actual OpenWeatherMap API
-      const forecast = this.generateMockForecast(dates);
+   
+      const url = `${this.baseUrl}/onecall`;
+      const params = {
+        lat,
+        lon: lng,
+        exclude: 'minutely,hourly,alerts,current',
+        units: 'metric',
+        appid: this.apiKey
+      };
+      const response = await axios.get(url, { params });
+      const daily = response.data && response.data.daily ? response.data.daily : [];
+
+      // Map OpenWeather's daily forecast to requested dates
+      // OpenWeather daily[0] is today, daily[1] is tomorrow, etc.
+      // Each daily[i].dt is a unix timestamp (UTC, seconds)
+      const forecast = [];
+      const dateToIndex = {};
+      daily.forEach((day, idx) => {
+        const dateStr = new Date(day.dt * 1000).toISOString().slice(0, 10);
+        dateToIndex[dateStr] = idx;
+      });
+
+      for (const date of dates) {
+        // Try to find the matching forecast for the date
+        let idx = dateToIndex[date];
+        if (typeof idx === 'undefined') {
+          // If not found, fallback to closest available
+          idx = 0;
+        }
+        const day = daily[idx];
+        if (day) {
+          forecast.push({
+            date: date,
+            temperature: {
+              min: day.temp.min,
+              max: day.temp.max
+            },
+            humidity: day.humidity,
+            precipitation_probability: day.pop, // probability of precipitation (0-1)
+            description: day.weather && day.weather[0] ? day.weather[0].description : '',
+            wind_speed: day.wind_speed,
+            condition: day.weather && day.weather[0] ? day.weather[0].main.toLowerCase() : ''
+          });
+        } else {
+          // fallback to mock if not enough data
+          forecast.push({
+            date: date,
+            temperature: { min: 20, max: 30 },
+            humidity: 60,
+            precipitation_probability: 0,
+            description: 'No data',
+            wind_speed: 0,
+            condition: 'unknown'
+          });
+        }
+      }
       
       this.setCached(cacheKey, forecast);
       return forecast;
@@ -28,7 +81,7 @@ class WeatherService {
   }
 
   generateMockForecast(dates) {
-    const forecast = {};
+    const forecast = [];
     
     dates.forEach((date, index) => {
       // Simulate weather patterns
@@ -36,7 +89,7 @@ class WeatherService {
       const baseRainChance = isWeekend ? 0.3 : 0.2;
       const rainChance = baseRainChance + (Math.random() * 0.4);
       
-      forecast[date] = {
+      forecast.push({
         date: date,
         temperature: {
           min: 15 + Math.random() * 10,
@@ -49,7 +102,7 @@ class WeatherService {
         wind_speed: 5 + Math.random() * 15,
         conditions: rainChance > 0.6 ? 'rain' : 
                    rainChance > 0.3 ? 'clouds' : 'clear'
-      };
+      });
     });
 
     return forecast;

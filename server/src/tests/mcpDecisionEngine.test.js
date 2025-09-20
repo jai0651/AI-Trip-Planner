@@ -1,3 +1,7 @@
+// Load environment variables
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+
 const LLMDecisionEngine = require('../services/mcp/LLMDecisionEngine');
 const MCPItineraryGenerator = require('../services/mcpItineraryGenerator');
 
